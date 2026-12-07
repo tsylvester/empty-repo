@@ -1,14 +1,11 @@
-It is time to author or update the workplan. Work **node by node** — a monolithic edit across nodes breaks consistency and completeness.
+Write the placeholders of one workplan file. The workplan file you are handed is the scope.
 
-For each node:
+Read `docs/agents/index.md` and every Process topic it lists, then `docs/agents/workplan-structure.md`, `docs/agents/tdd-ordering.md`, and `docs/agents/families.md`, "A further concrete extends its family". Then read the file's header, the milestone section it links, and the unit's rows in the subgroup file it links. Code on disk is not a source.
 
-1. Read the scope and every file it touches, from disk (`docs/agents/loop.md`).
-2. Do the investigation now — grep, check, validate, and determine every change against actual file contents. No assumptions, guessing, or hand-waving. The author thinks so the implementer does not (`docs/agents/workplan-structure.md`).
-3. Explain your findings and outline the proposed work. Do not emit full node content in chat unless told to (`docs/agents/output.md`).
-4. Build the node in the exact template, each element carrying its Conforms-to citations, dependency-ordered producers-first — one source file per node (`docs/agents/workplan-structure.md`, `docs/agents/tdd-ordering.md`).
-5. Confirm the node integrates with its neighbours' dependency chain.
-6. Complete one node and halt; then repeat.
+Beneath the header, write one placeholder for each source unit of this unit that the milestone's Scope names, in the dependency order of the subgroup file, and one placeholder for each family location's increment, after the concrete it adds. A placeholder is the placeholder line of `docs/workplans/empty-workplan.md`, its path filled from the ticket.
 
-Edit the workplan only on explicit permission, one node at a time (`docs/agents/precedence.md`, `docs/agents/workplan-structure.md`). Explain this procedure back to me, list the scope, and identify the first file group.
+Keep every placeholder and every authored node already in the file, in place. Author no node. Edit nothing but this file.
 
-Follow `docs/agents/loop.md`, `docs/agents/scope.md`, and `docs/agents/precedence.md`.
+Halt with a discovery report (`docs/agents/discovery-halt.md`) when the milestone names this unit only as a cluster with no source units, which is the refine lane's work, or when a source unit in the Scope has no row in the subgroup file.
+
+Report each placeholder written, in order, with the row that requires it. Declare your mode and sign.

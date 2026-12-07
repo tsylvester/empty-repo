@@ -2,14 +2,26 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/scope-guard.mts"
+          }
+        ]
+      },      
+      {
         "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "deno run --allow-read \"$CLAUDE_PROJECT_DIR/.claude/terminal-guard/guard.ts\""
+            "command": "node .claude/terminal-guard/guard.mts"
           }
         ]
       }
     ]
+    },
+  "permissions": {
+    "deny": ["mcp__ccd_turn__wrap_up"]
   }
 }
