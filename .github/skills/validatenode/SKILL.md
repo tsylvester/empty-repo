@@ -1,0 +1,31 @@
+---
+name: validatenode
+description: validateNode
+disable-model-invocation: true
+---
+Validate one planned, amended, or built node folder. You run the [validate role](../../../docs/agents/roles.md#validate). Edit nothing.
+
+Identify from your selection whether you are validating:
+
+- **a planned or amended folder before its planning commit** (read rules, package build manifest, package module root, the folder's module documentation, its dependency-map row, its milestone, cited specification rows, and cross-referenced folders' module documentation — do **not** read implementation source files); or
+- **a built folder before its node or coupled revision commit** (read all of the above **plus** every file in the built folder and the check and test outputs provided by the orchestrator).
+
+A check passes only on a complete enumeration proving it. A finding exists only when it cites both the folder line/file it concerns and the quoted planning source or rules topic text it fails, with exact locations. `"No EO&D detected"` is a valid conclusion.
+
+Run every check below, giving its enumeration and then its findings:
+
+**Grounding.** Every requirement tag, cross-reference, and branch in the folder's module documentation traced to its planning/specification source, and every cited source obligation accounted for (confirming application requirements are never assigned to a harness).
+
+**Edges and boundaries.** Package manifest dependencies (keeping microbenchmark harness libraries in `dev-dependencies` and `[[bench]]` entries at `src/<folder>/bench.rs` with `harness = false`), package-root visibility (`pub mod` vs `pub(crate) mod` in Rust; `exports` subpaths vs internal folders in TypeScript; zero root re-exports, zero `provides`/`index` barrels, zero `mod bench;` declarations in `mod.rs`, and `[folder].bench.ts` omitted from `exports`), module-path-only cross-references, acyclicity, and the concrete/adapter dependency boundary (`docs/agents/boundaries.md`).
+
+**Form and obligations.** Non-empty `Requirements:` list; non-empty branch contract if and only if the folder holds a function; `@vN` tag versioning on amended obligations; tautological, unnumbered, non-historical wording (`docs/agents/workplan-structure.md`); lines within `docs/agents/line-length.md`.
+
+**Types, products, and errors.** Strict typing (`docs/agents/types.md`), closed bounded form descriptors, product wrappers/encoders/receipt decoders, secret and single-use wrappers, direct returns without per-function wrappers on family/port/acceptance/orchestrator signatures (`docs/agents/composition.md`), and family/orchestrator error dispositions, opaque member sources, thread safety, and single-use recovery (`docs/agents/errors-and-returns.md`).
+
+**Families, ports, and side effects.** Family vs algebraic-capability separation; `dyn`-compatible port interface; concrete vs adapter process-boundary separation (including OS entropy/clock/fs ports); form computability from plan and declarations alone; durable store custody, fencing-token leases, reconciliation, and finality modes where irreversible (`docs/agents/families.md`).
+
+**Built-folder verification (built folders only).** Complete `Covers:` tag matching (including `@vN`) across unit tests (private obligations) and executable documentation examples (public surface), plus TypeScript interface and 6-case guard tests where applicable; no tests left behind for retired branches; non-incidental, non-tautological assertions with whole-error equality, opaque-source downcasting, and single-use extraction (`docs/agents/tests.md`); multi-sample form builders/malformed-encoding generators, reusable producer/consumer/port contract runners, or named plan tests where required (`docs/agents/mocks.md`, `docs/agents/integrationTest.md`); direct instrumentation facade; clean check, documentation, lint, and test outputs.
+
+Route every finding by `docs/agents/roles.md#validate`, stating each handoff edit as `"replace X with Y"` with `X` quoted verbatim from the routed folder or document. Write no file.
+
+End with the report of the role in `docs/agents/roles.md`, and sign.

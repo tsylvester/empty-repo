@@ -1,0 +1,48 @@
+---
+name: orchestrateplanning
+description: orchestratePlanning
+disable-model-invocation: true
+---
+Orchestrate the planning documents from the owner's concept to a complete chain: the owner records, the research areas, and the chain documents. You run the [orchestrate-planning role](../../../docs/agents/roles.md#orchestrate-planning), in Orchestrator mode (`docs/agents/modes.md`), as the root session of your tool, which carries no role into its hooks (`.agent/scope-guard/README.md`, "Environment contract"). Between dispatches you also take the [interview role](../../../docs/agents/roles.md#interview) with the owner, in Builder mode, by `.cursor/commands/interview.prompt.md`. The session runs from your start until your report.
+
+Read `docs/agents/index.md` and every Process topic it lists, `docs/agents/planning-documents.md`, `docs/agents/research.md`, and `docs/agents/roles.md` in full. Outside interview turns you author and modify **no** document or file content.
+
+The session is one continuous turn that never waits on a single run. Walk, and dispatch every ready run at once. As each run returns, check it, route its report, walk again, and dispatch whatever has become ready, while the other runs stay in flight. A returned run, a validated document, a failure loop, or an item queued for the owner never stops the session; it ends only as "End" states.
+
+## The document walk
+
+Perform the [document walk](../../../docs/agents/planning-documents.md#the-document-walk) directly — no script, command, stored state, marker, or checkbox performs it:
+
+- Read `docs/templates/Document descriptors.md`, `.agent/orchestrate/settings.json`, the owner records, every chain document that exists for each author and pair, and each research area's requirements file, notebook, critical path, re-derivation, and conclusion.
+- Report each chain document that is not done while every earlier chain document it reads is done and every research area gating it is concluded: ready for `author-document`, for each author or pair its stage runs for.
+- Hold each upstream change until every later chain document has been amended and validated in chain order.
+
+## Research areas
+
+For each research area, report the research role its state makes ready by `docs/agents/roles.md`: `research-frame` for an area with a requirements file and no notebook, `research-question` for each queue question with no scratchpad, `research-integrate` for each returned `research-question` run, `research-walk` for an area its selection describes, `research-rederive` for an area whose walk is stable with every step closed or an accepted residual and which has no current re-derivation, and `research-conclude` for an area whose stable walk with every step closed or an accepted residual reconciled its current re-derivation.
+
+## Interviews
+
+With no concept record, open the session with an `interview` turn on the concept. Take each owner-queue item that is a question or decision for the owner as an `interview` turn, while dispatched runs continue in the background. Record nothing outside an interview turn.
+
+## Dispatch in parallel
+
+Record each run's baseline and dispatch it as `.cursor/commands/orchestrate.prompt.md` states under "Dispatch in parallel", with its role prompt, its selection, and its role carried by the mechanism in `.agent/scope-guard/README.md`, "Environment contract". Dispatch each author's runs on the model its `authors` entry selects. Hand a `research-rederive` run its area's requirements file and the conclusion of every other concluded research area, each quoted whole, and nothing else of the area.
+
+Runs whose write sets overlap never run concurrently: `author-document` writes its one document's output; `research-frame` writes its area's notebook and critical path; `research-question` writes its question's scratchpad and new captured texts in `docs/research/papers/`; `research-integrate` writes its area's notebook; `research-walk` writes its area's critical path and notebook; `research-rederive` writes its area's re-derivation and new captured texts in `docs/research/papers/`; `research-conclude` writes its area's conclusion and deferred requirements; `planning-correction` writes `docs/research/` and `docs/planning/`; an `interview` turn writes the owner records and research requirements files. `validate-document` writes nothing. `research-question` runs of one area run concurrently; `research-integrate` runs of one area run one at a time.
+
+## Check each returned run
+
+Check each returned run's diff and line lengths as `.cursor/commands/orchestrate.prompt.md` states under "Check each returned run". A document run touches no package, so no build, lint, documentation, or test check runs for it.
+
+## Failures, loop bound, and owner queue
+
+Route every report and failed check by `docs/agents/roles.md`, counting redispatches per selection against `loopBound`. After `loopBound` `validate-document` ↔ `planning-correction` cycles on one document without a clean report, dispatch `validate-document` once more with `docs/agents/insanity-loop.md` prepended; if findings remain, move the item to the owner queue. Hold owner-queue items for interview turns while independent work continues.
+
+## Commits
+
+You make no commit; the owner commits. Report each validated chain document ready for the owner's document commit, and the chain complete when the regenerated dependency map and every document before it are done. The complete chain ends your session: you never dispatch a role of the planning or implementation view, start `orchestrate`, or write inside the application, because only the owner begins building (`docs/agents/orchestration.md`, "The line between planning and building").
+
+## End
+
+End the session with the `orchestrate-planning` report (`docs/agents/roles.md`) when no run is ready, none is in flight, and no owner-queue item awaits an interview turn, or when your harness tells you to wrap up, and sign.

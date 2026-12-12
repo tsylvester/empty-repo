@@ -13,24 +13,28 @@ A command may run only if it passes **both** gates:
 
 Both gates. Read-only but has an internal equivalent still fails (gate 1). No equivalent but executes or mutates still fails (gate 2).
 
-`cargo fmt --all` is admitted as the one exception to gate 2: it is non-destructive.
+`cargo fmt --all` is admitted as an exception to gate 2: it is non-destructive.
 
-The [orchestrate role's](roles.md#orchestrate) commands, listed under its role in `.agent/terminal-guard/allowlist.json`, are admitted as the exception to gate 2 for that role alone: they run the tests, stage and commit a node's files, and read the change state of the working tree.
+`mkdir` is admitted as an exception to gate 2: it creates only empty directories, which the file tools cannot.
+
+The root session's commands, listed under `root` in `.agent/terminal-guard/allowlist.json`, are admitted as the exception to gate 2 for the root session alone, where the [orchestrator](roles.md#orchestrate) runs: they run package tests, doctests, and microbenchmarks, run scheduled live adapter port-verification checks, inspect working-tree diff state, and stage and commit, by path, the files of a set the orchestrator commits ([workplan-structure](workplan-structure.md#commits)). Prefix matching cannot exclude an all-files flag or an extra path, so the orchestrator names each file of the set and nothing else.
 
 ## By category
 
-**Allowed** (passes both — the proof surface the methodology depends on):
+**Allowed** (the static proof surface every build and lint role depends on across TypeScript, Rust, and private external-runtime counterparts):
 
 - read-only type-check — e.g. `deno check`, `tsc --noEmit`, `cargo check`, `forge build`
 - read-only lint — e.g. `deno lint`, `eslint` (no `--fix`), `biome check` (no `--write`), `cargo clippy`, `cargo fmt --check`, `forge fmt --check`
+- documentation verification (private and public items alike, unresolved cross-references denied) — e.g. `cargo doc`, `deno doc`, `typedoc`
 - formatting — `cargo fmt --all`, which is non-destructive: it rewrites layout only
+- directory creation — `mkdir`, which creates only empty directories
 
 **Denied, and why:**
 
 - file read/search (`cat`, `head`, `grep`, `find`, `ls`) — gate 1: use Read / Grep / Glob
 - web fetch (`curl`, `wget`) — gate 1: use the internal fetch tool
-- test / app execution — gate 2: state is proven by the compiler, not by running; except the orchestrate role's commands
-- mutation (`git add`/`commit`, `fmt --write`, file writes) — gate 2; except the orchestrate role's commands
+- test / app execution — gate 2: state is proven by the compiler, not by running; except the root session's commands
+- mutation (`git add`/`commit` outside the root session's commits, `fmt --write`, file writes) — gate 2
 - installs (`npm i`, `deno add`) — gate 2: mutation + network + supply chain
 
 ## Asymmetry — bias to deny
@@ -43,10 +47,10 @@ The engine is one module, `.agent/terminal-guard/engine.mts`, with its branch co
 
 The engine reads the role by the mechanism recorded in `.agent/scope-guard/README.md`, "Environment contract":
 
-- for the orchestrate role it admits the `allow` entries and the orchestrate entries;
-- for every other role, and for a session with no role, it admits the `allow` entries alone.
+- for a session with no role — the root session, where the orchestrator runs — it admits the `allow` entries and the `root` entries;
+- for a dispatched run carrying any role, it admits the `allow` entries alone.
 
-The composition-metacharacter and prefix rules below apply to every role. A command is allowed if and only if:
+The composition-metacharacter and prefix rules below apply to every session and role. A command is allowed if and only if:
 
 - it is non-empty, **and**
 - it contains no shell-composition metacharacter — `;` `&` `|` `<` `>` `` ` `` `$` `(` `)` or newline. An allowlisted verb chained to anything (`deno check && rm -rf x`) must not pass, **and**
@@ -58,14 +62,14 @@ Entries are **literal command prefixes**, not regex — no user-authored pattern
 
 Capability varies; the policy is the portable floor every tool honors as instruction. Adapters, by capability:
 
-- **Script-hook (hard):** Claude Code, Cursor — run the engine, hard-block before the command executes. The allowlist lives once in `.agent/terminal-guard/allowlist.json`.
-- **Declarative (coarser):** Codex (sandbox + approval policy), Copilot (deny/allow lists). Cannot run the engine; they approximate the policy in the tool's own config, and the allowlist must be **re-expressed** there in the tool's format.
+- **Script-hook (hard):** Claude Code, Cursor, and GitHub Copilot (which runs the Claude Code adapter from `.claude/settings.json`, and whose `.vscode/settings.json` auto-approve list holds the `allow` and `root` entries so admitted commands run without a prompt) — run the engine, hard-block before the command executes. The allowlist lives once in `.agent/terminal-guard/allowlist.json`.
+- **Declarative (coarser):** Codex (sandbox + approval policy). Cannot run the engine; they approximate the policy in the tool's own config, and the allowlist must be **re-expressed** there in the tool's format.
 - **Instruction (soft):** Devin / Windsurf — the policy as a rule the agent reads; no hard block.
 
 Each environment folder documents its own allowlist mechanism and its limits.
 
 ## Precedence
 
-This policy outranks the workplan. An agent that runs a denied command, or routes around the guard, is defective — comply, and if a command is genuinely needed, stop and ask the user to run it.
+This policy outranks the statement of work. An agent that runs a denied command, or routes around the guard, is defective — comply, and if a command is genuinely needed, stop and ask the user to run it.
 
 
